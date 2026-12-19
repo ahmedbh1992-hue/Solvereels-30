@@ -1,0 +1,397 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private authenticated user profile, interaction sets, and 24-hour upload timestamps",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "description": "Verified Google account email (owner/admin only)" },
+        "handle": { "type": "string", "description": "Creator handle starting with @" },
+        "displayName": { "type": "string", "description": "User display name or initials" },
+        "avatarUrl": { "type": "string", "description": "Optional Cloudinary profile avatar URL" },
+        "isAdmin": { "type": "boolean", "description": "Sub-Admin privilege flag granted exclusively by Super Admin (ham.loumani@gmail.com)" },
+        "likedVideoIds": { "type": "array", "description": "IDs of reels liked by the user" },
+        "savedVideoIds": { "type": "array", "description": "IDs of reels bookmarked by the user" },
+        "clickedVideoIds": { "type": "array", "description": "IDs of reels whose affiliate/task CTA was clicked by the user" },
+        "reportedVideoIds": { "type": "array", "description": "IDs of reels reported by the user" },
+        "followingUids": { "type": "array", "description": "UIDs of creators followed by the user" },
+        "uploadTimestamps": { "type": "array", "description": "Formatted timestamp entries for daily upload quota enforcement" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["uid", "email", "handle", "displayName", "likedVideoIds", "savedVideoIds", "clickedVideoIds", "reportedVideoIds", "uploadTimestamps", "createdAt", "updatedAt"]
+    },
+    "Creator": {
+      "title": "Creator",
+      "description": "Public creator account metadata, click credits balance, VIP status, and moderation status (no PII)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID of the creator" },
+        "handle": { "type": "string", "description": "Public @username handle" },
+        "displayName": { "type": "string", "description": "Public display name" },
+        "avatarInitials": { "type": "string", "description": "2-letter avatar initials" },
+        "avatarUrl": { "type": "string", "description": "Optional Cloudinary profile avatar URL" },
+        "paidClicksBalance": { "type": "integer", "description": "Remaining paid click credits after 25 free clicks" },
+        "vip": { "type": "boolean", "description": "Whether VIP unlimited clicks and 10 daily posts are active" },
+        "banned": { "type": "boolean", "description": "Whether creator is banned from publishing" },
+        "verified": { "type": "boolean", "description": "Whether creator carries a verified badge" },
+        "publicVisible": { "type": "boolean", "description": "Public creator directory visibility flag (must be true)" },
+        "lastDebitedReelId": { "type": "string", "description": "Last reel ID whose post-free click debited paidClicksBalance" },
+        "lastDebitedByUid": { "type": "string", "description": "Viewer UID whose atomic click triggered the debit" },
+        "viewsEarnings": { "type": "number", "description": "Withdrawable USD earnings accumulated from unique 5s views" },
+        "totalViews": { "type": "integer", "description": "Cumulative unique qualified views across creator's reels and guides" },
+        "lastViewedReelId": { "type": "string", "description": "Last reel ID that credited viewsEarnings" },
+        "lastViewedGuideId": { "type": "string", "description": "Last guide ID that credited viewsEarnings" },
+        "lastViewedByUid": { "type": "string", "description": "Viewer UID whose unique view credited viewsEarnings" },
+        "lastWithdrawalRequestId": { "type": "string", "description": "Last withdrawal request ID that debited viewsEarnings" },
+        "followersCount": { "type": "integer", "description": "Total unique followers count for this creator" },
+        "lastFollowerByUid": { "type": "string", "description": "Follower UID that last toggled followersCount" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["uid", "handle", "displayName", "avatarInitials", "paidClicksBalance", "vip", "banned", "verified", "publicVisible", "createdAt", "updatedAt"]
+    },
+    "Reel": {
+      "title": "Reel",
+      "description": "Published short solution reel stored with Cloudinary video URL and optional affiliate/paid-task banner",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string", "description": "Firebase Auth UID of the reel creator" },
+        "creatorHandle": { "type": "string", "description": "Creator @handle" },
+        "creatorDisplayName": { "type": "string", "description": "Creator public display name" },
+        "creatorAvatarInitials": { "type": "string", "description": "Creator avatar initials" },
+        "creatorAvatarUrl": { "type": "string", "description": "Optional Cloudinary creator avatar URL" },
+        "creatorVerified": { "type": "boolean", "description": "Whether creator is verified" },
+        "titleAr": { "type": "string", "description": "Arabic solution title / caption" },
+        "titleEn": { "type": "string", "description": "English solution title / caption" },
+        "onVideoText": { "type": "string", "description": "Optional short highlight overlay text displayed on video" },
+        "problemTagAr": { "type": "string", "description": "Arabic problem tag" },
+        "problemTagEn": { "type": "string", "description": "English problem tag" },
+        "category": { "type": "string", "enum": ["ALL", "HOME", "TECH", "CARS", "HACKS"] },
+        "durationSeconds": { "type": "integer", "description": "Video clip duration (1..30 seconds)" },
+        "targetCountry": { "type": "string", "description": "ISO country code or ALL" },
+        "likesCount": { "type": "integer", "description": "Total likes count" },
+        "sharesCount": { "type": "integer", "description": "Total shares count" },
+        "commentsCount": { "type": "integer", "description": "Total comments count" },
+        "viewsCount": { "type": "integer", "description": "Unique qualified 5-second views count" },
+        "accentHex": { "type": "integer", "description": "Accent ARGB hex color value" },
+        "videoUrl": { "type": "string", "description": "Cloudinary optimized video secure URL (q_auto,f_auto)" },
+        "pinned": { "type": "boolean", "description": "Pinned to top by Admin" },
+        "underReview": { "type": "boolean", "description": "Hidden automatically at 5+ reports pending Admin review" },
+        "reportCount": { "type": "integer", "description": "Distinct user reports count" },
+        "banner": { "type": "object", "description": "Optional embedded affiliate or paid-task banner payload" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["creatorUid", "creatorHandle", "creatorAvatarInitials", "creatorVerified", "titleAr", "titleEn", "problemTagAr", "problemTagEn", "category", "durationSeconds", "targetCountry", "likesCount", "sharesCount", "commentsCount", "accentHex", "videoUrl", "pinned", "underReview", "reportCount", "createdAt", "updatedAt"]
+    },
+    "ReelClick": {
+      "title": "ReelClick",
+      "description": "Unique click marker proving one real click per authenticated user per reel",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Clicking user's UID" },
+        "reelId": { "type": "string", "description": "Target reel ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["uid", "reelId", "createdAt"]
+    },
+    "ReelComment": {
+      "title": "ReelComment",
+      "description": "Moderated user comment on a reel",
+      "type": "object",
+      "properties": {
+        "reelId": { "type": "string", "description": "Parent reel ID" },
+        "authorUid": { "type": "string", "description": "Author Firebase Auth UID" },
+        "authorHandle": { "type": "string", "description": "Author @handle" },
+        "authorInitials": { "type": "string", "description": "Author avatar initials" },
+        "authorAvatarUrl": { "type": "string", "description": "Optional Cloudinary author avatar URL" },
+        "textAr": { "type": "string", "description": "Comment text (AR)" },
+        "textEn": { "type": "string", "description": "Comment text (EN)" },
+        "likesCount": { "type": "integer", "description": "Comment likes count" },
+        "likedByUids": { "type": "array", "description": "List of UIDs that liked the comment" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["reelId", "authorUid", "authorHandle", "authorInitials", "textAr", "textEn", "likesCount", "likedByUids", "createdAt", "updatedAt"]
+    },
+    "VideoReport": {
+      "title": "VideoReport",
+      "description": "Unique user report per reel for Admin moderation queue",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string", "description": "Reported reel ID" },
+        "reporterUid": { "type": "string", "description": "Reporting user's UID" },
+        "reporterKey": { "type": "string", "description": "Reporting user's handle" },
+        "reason": { "type": "string", "enum": ["INAPPROPRIATE_CONTENT", "BROKEN_OR_SCAM_LINK", "IRRELEVANT_NOT_LIFE_HACK"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["videoId", "reporterUid", "reporterKey", "reason", "createdAt"]
+    },
+    "CreatorNotification": {
+      "title": "CreatorNotification",
+      "description": "Instant confirmation notification delivered to creator upon Admin recharge or VIP activation",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "description": "Target creator Firebase Auth UID" },
+        "recipientHandle": { "type": "string", "description": "Target creator @handle" },
+        "messageAr": { "type": "string", "description": "Localized Arabic notification message" },
+        "messageEn": { "type": "string", "description": "Localized English notification message" },
+        "read": { "type": "boolean", "description": "Whether notification was read by recipient" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["recipientUid", "recipientHandle", "messageAr", "messageEn", "read", "createdAt"]
+    },
+    "SupportRequest": {
+      "title": "SupportRequest",
+      "description": "In-app credit package payment inquiry or receipt upload submitted by a creator to Admin",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string", "description": "Submitting creator Firebase Auth UID" },
+        "creatorHandle": { "type": "string", "description": "Submitting creator @handle" },
+        "packageId": { "type": "string", "description": "Selected credit package ID" },
+        "packageTitleAr": { "type": "string", "description": "Arabic package title" },
+        "packageTitleEn": { "type": "string", "description": "English package title" },
+        "packagePriceLabel": { "type": "string", "description": "Package price summary" },
+        "message": { "type": "string", "description": "Creator message or payment method inquiry" },
+        "receiptImageUrl": { "type": "string", "description": "Optional Cloudinary payment receipt image URL" },
+        "status": { "type": "string", "enum": ["PENDING", "REPLIED", "FULFILLED"] },
+        "adminReply": { "type": "string", "description": "Optional latest Admin text reply" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["creatorUid", "creatorHandle", "packageId", "packageTitleAr", "packageTitleEn", "packagePriceLabel", "message", "status", "createdAt", "updatedAt"]
+    },
+    "ReelView": {
+      "title": "ReelView",
+      "description": "Unique 5-second qualified view marker per authenticated user/device per reel",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Viewing user's UID" },
+        "reelId": { "type": "string", "description": "Target reel ID" },
+        "deviceId": { "type": "string", "description": "Stable client device UUID" },
+        "earnedUsd": { "type": "number", "description": "Earnings credited for this view in USD" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["uid", "reelId", "deviceId", "earnedUsd", "createdAt"]
+    },
+    "MonetizationConfig": {
+      "title": "MonetizationConfig",
+      "description": "Admin-configurable RPM rate per 1,000 unique views",
+      "type": "object",
+      "properties": {
+        "ratePer1000ViewsUsd": { "type": "number", "description": "USD paid per 1,000 unique qualified views (default 1.00)" },
+        "updatedByUid": { "type": "string", "description": "Admin UID who updated the rate" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["ratePer1000ViewsUsd", "updatedByUid", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Creator views-earnings payout request submitted for Admin confirmation",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string", "description": "Requesting creator UID" },
+        "creatorHandle": { "type": "string", "description": "Requesting creator @handle" },
+        "amountUsd": { "type": "number", "description": "Withdrawn USD amount (>= $1.00)" },
+        "paymentMethod": { "type": "string", "enum": ["MOROCCO_CIH_CASHPLUS", "GLOBAL_USDT_BINANCE"] },
+        "fullName": { "type": "string", "description": "Full recipient name (required for Morocco bank/Cash Plus)" },
+        "accountOrWallet": { "type": "string", "description": "CIH RIB/phone or USDT TRC20 / Binance Pay ID" },
+        "attachmentImageUrl": { "type": "string", "description": "Optional Cloudinary QR/account image URL" },
+        "paymentProofImageUrl": { "type": "string", "description": "Optional Cloudinary transfer receipt uploaded by Admin" },
+        "status": { "type": "string", "enum": ["PENDING", "PAID"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["creatorUid", "creatorHandle", "amountUsd", "paymentMethod", "fullName", "accountOrWallet", "status", "createdAt", "updatedAt"]
+    },
+    "TrustedDomainsConfig": {
+      "title": "TrustedDomainsConfig",
+      "description": "Admin-managed dynamic domain allowlists for the Smart Auto-Verification Link Engine",
+      "type": "object",
+      "properties": {
+        "storeDomains": { "type": "array", "description": "Custom verified store domains" },
+        "cpaOfferDomains": { "type": "array", "description": "Custom verified CPA/reward offer domains" },
+        "officialAppDomains": { "type": "array", "description": "Custom verified official app store domains" },
+        "verifiedSiteDomains": { "type": "array", "description": "Custom verified official site/platform domains" },
+        "updatedByUid": { "type": "string", "description": "Admin UID who last modified trusted domains" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["storeDomains", "cpaOfferDomains", "officialAppDomains", "verifiedSiteDomains", "updatedByUid", "updatedAt"]
+    },
+    "Guide": {
+      "title": "Guide",
+      "description": "SEO-structured bilingual tutorial/article published with Cloudinary cover image and optional smart affiliate banner",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string", "description": "Firebase Auth UID of the guide author" },
+        "creatorHandle": { "type": "string", "description": "Author @handle" },
+        "creatorDisplayName": { "type": "string", "description": "Author public display name" },
+        "creatorAvatarInitials": { "type": "string", "description": "Author avatar initials" },
+        "creatorAvatarUrl": { "type": "string", "description": "Optional Cloudinary author avatar URL" },
+        "creatorVerified": { "type": "boolean", "description": "Whether author is verified" },
+        "title": { "type": "string", "description": "SEO Guide title" },
+        "coverImageUrl": { "type": "string", "description": "Cloudinary cover image URL" },
+        "content": { "type": "string", "description": "Detailed multi-paragraph steps and guide body" },
+        "seoSlug": { "type": "string", "description": "URL-safe slug for dynamic SEO metadata & canonical share links" },
+        "seoMetaDescription": { "type": "string", "description": "Concise meta description excerpt (~155 chars)" },
+        "targetCountry": { "type": "string", "description": "Target country ISO code or ALL" },
+        "sharesCount": { "type": "integer", "description": "Total shares count" },
+        "views": { "type": "integer", "description": "Total unique views count" },
+        "pinned": { "type": "boolean", "description": "Pinned to top by Admin" },
+        "underReview": { "type": "boolean", "description": "Hidden pending Admin review" },
+        "banner": { "type": "object", "description": "Optional embedded smart affiliate/CPA/paid-task banner" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["creatorUid", "creatorHandle", "creatorAvatarInitials", "creatorVerified", "title", "coverImageUrl", "content", "seoSlug", "seoMetaDescription", "targetCountry", "sharesCount", "pinned", "underReview", "createdAt", "updatedAt"]
+    },
+    "GuideClick": {
+      "title": "GuideClick",
+      "description": "Unique click marker proving one real click per authenticated user per guide",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Clicking user's UID" },
+        "guideId": { "type": "string", "description": "Target guide ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "guideId", "createdAt"]
+    },
+    "GuideView": {
+      "title": "GuideView",
+      "description": "Unique view record proving one credited read per authenticated user per guide",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Viewing user's UID" },
+        "guideId": { "type": "string", "description": "Target guide ID" },
+        "deviceId": { "type": "string", "description": "Stable client device UUID" },
+        "earnedUsd": { "type": "number", "description": "Earnings credited for this guide view in USD" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "guideId", "deviceId", "earnedUsd", "createdAt"]
+    },
+    "AdminChat": {
+      "title": "AdminChat",
+      "description": "Private 1-to-1 support thread between a single member and SolveReels Admins (no user-to-user chat)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Member UID (matches document ID)" },
+        "userHandle": { "type": "string", "description": "Member @username" },
+        "userDisplayName": { "type": "string", "description": "Member display name" },
+        "userAvatarInitials": { "type": "string", "description": "Member avatar initials" },
+        "userAvatarUrl": { "type": "string", "description": "Optional Cloudinary avatar URL" },
+        "lastMessageText": { "type": "string", "description": "Preview of the most recent message" },
+        "lastMessageHasImage": { "type": "boolean", "description": "Whether the latest message included an image" },
+        "lastSenderUid": { "type": "string", "description": "UID of the sender of the latest message" },
+        "lastSenderRole": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the latest message" },
+        "unreadByAdmin": { "type": "integer", "description": "Unread message count for Admins" },
+        "unreadByUser": { "type": "integer", "description": "Unread message count for the member" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "userHandle", "userDisplayName", "userAvatarInitials", "lastMessageText", "lastMessageHasImage", "lastSenderUid", "lastSenderRole", "lastMessageAt", "unreadByAdmin", "unreadByUser", "createdAt", "updatedAt"]
+    },
+    "AdminChatMessage": {
+      "title": "AdminChatMessage",
+      "description": "Immutable message with optional Cloudinary image attachment inside an Admin-User thread",
+      "type": "object",
+      "properties": {
+        "chatUserId": { "type": "string", "description": "Thread owner UID (matches parent doc ID)" },
+        "senderUid": { "type": "string", "description": "Authenticated sender UID" },
+        "senderRole": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "senderHandle": { "type": "string", "description": "Sender @username" },
+        "text": { "type": "string", "description": "Message body text (optional if imageUrl is set)" },
+        "imageUrl": { "type": "string", "description": "Optional Cloudinary HTTPS attachment URL" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["chatUserId", "senderUid", "senderRole", "senderHandle", "text", "createdAt"]
+    },
+    "CreatorFollower": {
+      "title": "CreatorFollower",
+      "description": "Unique follow edge proving one follow relationship per user per creator (no self-follow)",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string", "description": "Authenticated user UID following the creator" },
+        "targetCreatorUid": { "type": "string", "description": "Followed creator UID (matches parent document ID)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["followerUid", "targetCreatorUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user account records containing email, bookmarks, likes, clicks, and daily upload quota entries"
+    },
+    "/creators/{creatorUid}": {
+      "schema": { "$ref": "#/entities/Creator" },
+      "description": "Public creator directory, click credits, VIP/ban states, followersCount, and withdrawable viewsEarnings wallet"
+    },
+    "/creators/{creatorUid}/followers/{followerUid}": {
+      "schema": { "$ref": "#/entities/CreatorFollower" },
+      "description": "Unique follow marker documents synced atomically with followersCount"
+    },
+    "/reels/{reelId}": {
+      "schema": { "$ref": "#/entities/Reel" },
+      "description": "Published SolveReels short videos and embedded affiliate/paid-task banners"
+    },
+    "/reels/{reelId}/clicks/{userId}": {
+      "schema": { "$ref": "#/entities/ReelClick" },
+      "description": "One-per-user unique click records guarding against duplicate clicks"
+    },
+    "/reels/{reelId}/views/{userId}": {
+      "schema": { "$ref": "#/entities/ReelView" },
+      "description": "One-per-user qualified 5-second unique view records"
+    },
+    "/reels/{reelId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ReelComment" },
+      "description": "User comments nested under each reel"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/VideoReport" },
+      "description": "Moderation reports keyed by {videoId}_{reporterUid} preventing duplicate user reports"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/CreatorNotification" },
+      "description": "Instant activation notifications, payout confirmations, and Admin replies sent to creators"
+    },
+    "/support_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/SupportRequest" },
+      "description": "In-app package top-up requests and Cloudinary payment receipts submitted by creators"
+    },
+    "/app_config/monetization": {
+      "schema": { "$ref": "#/entities/MonetizationConfig" },
+      "description": "Global Admin-editable RPM rate per 1,000 unique views"
+    },
+    "/app_config/trusted_domains": {
+      "schema": { "$ref": "#/entities/TrustedDomainsConfig" },
+      "description": "Global Admin-managed trusted domains powering automatic link verification"
+    },
+    "/withdrawal_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Creator views-earnings payout requests and Admin transfer confirmation proofs"
+    },
+    "/guides/{guideId}": {
+      "schema": { "$ref": "#/entities/Guide" },
+      "description": "SEO tutorial articles & guides with Cloudinary covers and optional smart affiliate banners"
+    },
+    "/guides/{guideId}/clicks/{userId}": {
+      "schema": { "$ref": "#/entities/GuideClick" },
+      "description": "One-per-user unique click records guarding against duplicate clicks on guide banners"
+    },
+    "/guides/{guideId}/views/{userId}": {
+      "schema": { "$ref": "#/entities/GuideView" },
+      "description": "One-per-user unique view records guarding against duplicate guide views and earnings spoofing"
+    },
+    "/admin_chats/{userId}": {
+      "schema": { "$ref": "#/entities/AdminChat" },
+      "description": "Private Admin-User direct messaging threads strictly isolated from other members"
+    },
+    "/admin_chats/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AdminChatMessage" },
+      "description": "Immutable direct messages with optional Cloudinary image attachments between one user and Admins"
+    }
+  }
+}

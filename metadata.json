@@ -1,0 +1,6 @@
+{
+  "name": "SolveReels",
+  "description": "Mobile-first vertical reels app for everyday problem-solving videos with smart bilingual AR/EN support, country targeting, and affiliate product cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
