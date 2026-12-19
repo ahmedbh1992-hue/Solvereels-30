@@ -1,13 +1,7 @@
-import {
-  CLOUDINARY_CLOUD_NAME,
-  CLOUDINARY_UPLOAD_PRESET,
-  optimizeCloudinaryVideoUrl,
-} from '../types/models';
+import { optimizeCloudinaryVideoUrl } from '../types/models';
 
-export const CLOUDINARY_CONFIG = {
-  cloudName: CLOUDINARY_CLOUD_NAME, // 'cp6ha2oq'
-  uploadPreset: CLOUDINARY_UPLOAD_PRESET, // 'solvereels_preset'
-} as const;
+const CLOUD_NAME = 'cp6ha2oq';
+const UPLOAD_PRESET = 'solvereels_preset';
 
 export async function uploadToCloudinary(
   file: File,
@@ -16,11 +10,22 @@ export async function uploadToCloudinary(
 ): Promise<string> {
   onProgress?.(25);
 
+  const uploadUrl = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`;
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('upload_preset', 'solvereels_preset');
+  formData.append('upload_preset', UPLOAD_PRESET);
 
-  const res = await fetch('https://api.cloudinary.com/v1_1/cp6ha2oq/auto/upload', {
+  console.log('[Cloudinary Upload] URL:', uploadUrl);
+  console.log(
+    '[Cloudinary Upload] FormData entries:',
+    Array.from(formData.entries()).map(([key, value]) =>
+      value instanceof File
+        ? [key, { name: value.name, type: value.type, size: value.size }]
+        : [key, value]
+    )
+  );
+
+  const res = await fetch(uploadUrl, {
     method: 'POST',
     body: formData,
   });
