@@ -76,12 +76,11 @@ class CloudinaryRepository(
 
             val multipartBody = MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
-                .addFormDataPart("upload_preset", CLOUDINARY_UPLOAD_PRESET)
                 .addFormDataPart("file", fileName, fileBody)
+                .addFormDataPart("upload_preset", CLOUDINARY_UPLOAD_PRESET)
                 .build()
 
-            val resourceType = if (isVideo) "video" else "image"
-            val endpoint = "https://api.cloudinary.com/v1_1/$CLOUDINARY_CLOUD_NAME/$resourceType/upload"
+            val endpoint = "https://api.cloudinary.com/v1_1/$CLOUDINARY_CLOUD_NAME/auto/upload"
             val request = Request.Builder()
                 .url(endpoint)
                 .post(multipartBody)

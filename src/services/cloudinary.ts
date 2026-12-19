@@ -14,41 +14,29 @@ export async function uploadToCloudinary(
   isVideo: boolean,
   onProgress?: (percent: number) => void
 ): Promise<string> {
-  const resourceType = isVideo ? 'video' : 'image';
-  const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/${resourceType}/upload`;
+  onProgress?.(25);
 
   const formData = new FormData();
-  formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
   formData.append('file', file);
+  formData.append('upload_preset', 'solvereels_preset');
 
-  return new Promise<string>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', endpoint);
-
-    xhr.upload.onprogress = (evt) => {
-      if (evt.lengthComputable && onProgress) {
-        onProgress(Math.min(98, Math.round((evt.loaded / evt.total) * 100)));
-      }
-    };
-
-    xhr.onload = () => {
-      try {
-        const json = JSON.parse(xhr.responseText || '{}');
-        if (xhr.status >= 200 && xhr.status < 300 && json.secure_url) {
-          onProgress?.(100);
-          const url = String(json.secure_url);
-          resolve(isVideo ? optimizeCloudinaryVideoUrl(url) : url);
-        } else {
-          reject(new Error(json?.error?.message || `Cloudinary upload failed (HTTP ${xhr.status})`));
-        }
-      } catch {
-        reject(new Error(`Cloudinary upload failed (HTTP ${xhr.status})`));
-      }
-    };
-
-    xhr.onerror = () => reject(new Error('Network error while uploading to Cloudinary'));
-    xhr.send(formData);
+  const res = await fetch('https://api.cloudinary.com/v1_1/cp6ha2oq/auto/upload', {
+    method: 'POST',
+    body: formData,
   });
+
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error?.message || 'Upload failed');
+  }
+
+  const uploadedUrl = data.secure_url;
+  if (!uploadedUrl || typeof uploadedUrl !== 'string') {
+    throw new Error('Upload failed: missing secure_url');
+  }
+
+  onProgress?.(100);
+  return isVideo ? optimizeCloudinaryVideoUrl(uploadedUrl) : uploadedUrl;
 }
 
 export function validateVideoDuration(file: File, maxSeconds = 30): Promise<number> {
