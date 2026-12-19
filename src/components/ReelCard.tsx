@@ -132,10 +132,10 @@ export const ReelCard: React.FC<ReelCardProps> = ({
   const verified = creator?.isVerified || reel.isCreatorVerified;
 
   return (
-    <div className="relative mx-auto flex h-[calc(100dvh-118px)] min-h-[540px] w-full max-w-[440px] snap-start snap-always flex-col overflow-hidden rounded-none border-x border-white/10 bg-[#090B10] shadow-2xl sm:my-3 sm:h-[calc(100dvh-142px)] sm:rounded-3xl sm:border">
+    <div className="relative mx-auto flex h-full w-full max-w-[440px] snap-start snap-always flex-col overflow-hidden rounded-none border-0 bg-[#090B10] shadow-2xl sm:my-2 sm:h-[calc(100%-16px)] sm:rounded-3xl sm:border sm:border-white/10">
       {/* Video Surface */}
       <div
-        className="relative flex-1 cursor-pointer overflow-hidden bg-[#131722]"
+        className="relative flex-1 min-h-0 cursor-pointer overflow-hidden bg-[#131722]"
         onClick={() => setPaused((p) => !p)}
       >
         {reel.videoUrl ? (
@@ -382,15 +382,15 @@ export const ReelCard: React.FC<ReelCardProps> = ({
 
       {/* Smart Affiliate / CPA Banner */}
       {showBanner && reel.banner && (
-        <div className="border-t border-white/10 bg-[#131722] p-3 space-y-2">
+        <div className="shrink-0 border-t border-white/10 bg-[#131722] px-2.5 py-2 space-y-1.5 sm:p-3 sm:space-y-2">
           {isCpa && (
-            <div className="rounded-lg bg-[#0D3327] px-2.5 py-1 text-[11px] font-bold text-[#10B981]">
+            <div className="rounded-lg bg-[#0D3327] px-2.5 py-1 text-[10px] font-bold text-[#10B981] sm:text-[11px]">
               {strings.verifiedCpaBannerPill}
             </div>
           )}
 
           <div
-            className="flex cursor-pointer items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#1B2030] p-2.5 transition hover:border-[#00E5C3]/50"
+            className="flex cursor-pointer items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#1B2030] p-2 transition hover:border-[#00E5C3]/50 sm:gap-2.5 sm:p-2.5"
             onClick={onOpenOffer}
           >
             <div className="flex min-w-0 items-center gap-2.5">

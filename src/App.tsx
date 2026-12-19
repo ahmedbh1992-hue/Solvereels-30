@@ -47,6 +47,7 @@ import {
   toggleSaveReel,
 } from './services/firestoreService';
 import { TopBar } from './components/TopBar';
+import { BottomNav } from './components/BottomNav';
 import { CountryPicker } from './components/CountryPicker';
 import { ReelCard } from './components/ReelCard';
 import { GuideReaderModal, GuidesFeed } from './components/GuidesView';
@@ -298,8 +299,16 @@ export default function App() {
   const unreadNotifications = notifications.filter((n) => !n.isRead).length;
   const unreadAdminChats = adminChats.reduce((acc, t) => acc + t.unreadByAdmin, 0);
 
+  const profileBadgeCount = unreadNotifications + (isAdmin ? unreadAdminChats : 0);
+
   return (
-    <div className="flex min-h-dvh flex-col bg-[#090B10] text-[#F8FAFC]">
+    <div
+      className={
+        mainTab === 'REELS'
+          ? 'flex h-[100dvh] flex-col overflow-hidden bg-[#090B10] text-[#F8FAFC] pb-bottom-nav'
+          : 'flex min-h-[100dvh] flex-col bg-[#090B10] text-[#F8FAFC] pb-guides-nav'
+      }
+    >
       <TopBar
         language={language}
         strings={strings}
@@ -307,29 +316,19 @@ export default function App() {
         reelsFeedTab={reelsFeedTab}
         selectedCountry={selectedCountry}
         selectedCategory={selectedCategory}
-        unreadNotifications={unreadNotifications}
-        unreadAdminChats={unreadAdminChats}
-        isAdmin={isAdmin}
-        userAvatarUrl={userProfile?.avatarUrl}
-        userInitials={currentCreator?.avatarInitials}
-        isSignedIn={Boolean(authUser)}
         onMainTabChange={setMainTab}
         onReelsFeedTabChange={setReelsFeedTab}
         onOpenCountryPicker={() => setCountryPickerOpen(true)}
         onCategoryChange={setSelectedCategory}
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenNotifications={() => (authUser ? setNotificationsOpen(true) : requireAuth())}
-        onOpenProfile={() => (authUser ? setProfileUid(authUser.uid) : requireAuth())}
-        onOpenPublish={() => (authUser ? setPostChooserOpen(true) : requireAuth())}
         onToggleLanguage={() => setLanguage((l) => (l === 'AR' ? 'EN' : 'AR'))}
-        onOpenAdmin={() => setAdminPanelOpen(true)}
       />
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className={mainTab === 'REELS' ? 'flex-1 min-h-0 overflow-hidden' : 'flex-1'}>
         {mainTab === 'REELS' ? (
           visibleReels.length === 0 ? (
-            <div className="mx-auto max-w-md px-6 py-24 text-center space-y-3">
+            <div className="mx-auto flex h-full max-w-md flex-col items-center justify-center px-6 text-center space-y-3">
               <div className="text-5xl">{reelsFeedTab === 'FOLLOWING' ? '👥' : '🎬'}</div>
               <h3 className="text-lg font-extrabold">
                 {reelsFeedTab === 'FOLLOWING' ? strings.followingEmptyTitle : strings.noReelsFound}
@@ -352,7 +351,7 @@ export default function App() {
           ) : (
             <div
               ref={feedContainerRef}
-              className="h-[calc(100dvh-108px)] overflow-y-auto snap-y snap-mandatory no-scrollbar"
+              className="h-full overflow-y-auto snap-y snap-mandatory no-scrollbar"
               onScroll={(e) => {
                 const container = e.currentTarget;
                 const center = container.scrollTop + container.clientHeight / 2;
@@ -438,7 +437,7 @@ export default function App() {
             </div>
           )
         ) : (
-          <div className="space-y-6 pb-10">
+          <div className="space-y-6 pb-4">
             <GuidesFeed
               guides={visibleGuides}
               creatorsById={creatorsById}
@@ -465,6 +464,20 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {/* Fixed Bottom Navigation Bar (60px + Safe Area) */}
+      <BottomNav
+        language={language}
+        mainTab={mainTab}
+        isSignedIn={Boolean(authUser)}
+        userAvatarUrl={userProfile?.avatarUrl}
+        userInitials={currentCreator?.avatarInitials}
+        profileBadgeCount={profileBadgeCount}
+        onSelectReels={() => setMainTab('REELS')}
+        onSelectGuides={() => setMainTab('GUIDES')}
+        onOpenPublish={() => (authUser ? setPostChooserOpen(true) : requireAuth())}
+        onOpenProfile={() => (authUser ? setProfileUid(authUser.uid) : requireAuth())}
+      />
 
       {/* Modals */}
       <CountryPicker
@@ -674,6 +687,11 @@ export default function App() {
         onDeleteReel={(r) => setDeletingPost({ kind: 'REEL', data: r })}
         onEditGuide={(g) => setEditingPost({ kind: 'GUIDE', data: g })}
         onDeleteGuide={(g) => setDeletingPost({ kind: 'GUIDE', data: g })}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        unreadNotifications={unreadNotifications}
+        isAdmin={isAdmin}
+        onOpenAdmin={() => setAdminPanelOpen(true)}
+        unreadAdminChats={unreadAdminChats}
         onToast={showToast}
       />
 
@@ -801,7 +819,10 @@ export default function App() {
 
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 rounded-full border border-[#00E5C3]/50 bg-[#0D3327] px-5 py-2.5 text-xs font-extrabold text-[#10B981] shadow-2xl">
+        <div
+          className="fixed left-1/2 z-[80] -translate-x-1/2 rounded-full border border-[#00E5C3]/50 bg-[#0D3327] px-5 py-2.5 text-xs font-extrabold text-[#10B981] shadow-2xl whitespace-nowrap"
+          style={{ bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' }}
+        >
           {toastMsg}
         </div>
       )}

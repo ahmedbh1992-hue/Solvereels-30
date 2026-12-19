@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   BadgeCheck,
+  Bell,
   Edit3,
   Eye,
   Heart,
@@ -9,6 +10,7 @@ import {
   MoreVertical,
   Package,
   Share2,
+  Shield,
   Wallet,
   X,
 } from 'lucide-react';
@@ -48,6 +50,11 @@ interface ProfileModalProps {
   onDeleteReel: (reel: ReelVideo) => void;
   onEditGuide: (guide: GuideArticle) => void;
   onDeleteGuide: (guide: GuideArticle) => void;
+  onOpenNotifications?: () => void;
+  unreadNotifications?: number;
+  isAdmin?: boolean;
+  onOpenAdmin?: () => void;
+  unreadAdminChats?: number;
   onToast: (msg: string) => void;
 }
 
@@ -72,6 +79,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   onDeleteReel,
   onEditGuide,
   onDeleteGuide,
+  onOpenNotifications,
+  unreadNotifications = 0,
+  isAdmin = false,
+  onOpenAdmin,
+  unreadAdminChats = 0,
   onToast,
 }) => {
   const [tab, setTab] = useState<'REELS' | 'GUIDES' | 'SAVED'>('REELS');
@@ -153,7 +165,42 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            {isOwn && onOpenNotifications && (
+              <button
+                type="button"
+                onClick={onOpenNotifications}
+                className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white/5 text-[#F8FAFC] hover:bg-white/10"
+                aria-label={strings.notificationsTitle}
+                title={strings.notificationsTitle}
+              >
+                <Bell className="h-4 w-4" />
+                {unreadNotifications > 0 && (
+                  <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF4D67] px-1 text-[9px] font-bold text-white">
+                    {unreadNotifications > 9 ? '9+' : unreadNotifications}
+                  </span>
+                )}
+              </button>
+            )}
+            {isOwn && isAdmin && onOpenAdmin && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenAdmin();
+                }}
+                className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#FFB020]/40 bg-[#FFB020]/15 text-[#FFB020] hover:bg-[#FFB020]/25"
+                aria-label={strings.adminPanelTitle}
+                title={strings.adminPanelTitle}
+              >
+                <Shield className="h-4 w-4" />
+                {unreadAdminChats > 0 && (
+                  <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FF4D67] px-1 text-[9px] font-bold text-white">
+                    {unreadAdminChats > 9 ? '9+' : unreadAdminChats}
+                  </span>
+                )}
+              </button>
+            )}
             {isOwn && (
               <button
                 type="button"
